@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  api-gateway:
+    build: ./Backend/API_Gateway
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - UPLOAD_SERVICE_URL=http://upload-service:5002
+      - RESULT_SERVICE_URL=http://result-service:5004
+
+  auth-service:
+    build: ./Backend/AuthService
+    environment:
+      - PORT=5001
+      - JWT_SECRET=supersecretjwtkey_12345
+    env_file:
+      - ./Backend/AuthService/.env
+
+  upload-service:
+    build: ./Backend/UploadService
+    environment:
+      - PORT=5002
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - RABBITMQ_URL=amqp://rabbitmq
+    volumes:
+      - uploads_data:/usr/src/app/uploads
+    depends_on:
+      - redis
+      - rabbitmq
+
+  result-service:
+    build: ./Backend/ResultService
+    environment:
+      - PORT=5004
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    env_file:
+      - ./Backend/ResultService/.env
+    depends_on:
+      - redis
+
+  parsing-service:
+    build: ./Backend/ParsingService
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+    volumes:
+      - uploads_data:/usr/src/app/uploads
+    depends_on:
+      - rabbitmq
+
+  scoring-service:
+    build: ./Backend/ScoringService
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+      - rabbitmq
+
+  feedback-service:
+    build: ./Backend/FeedbackService
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+    env_file:
+      - ./Backend/FeedbackService/.env
+    depends_on:
+      - rabbitmq
+
+  frontend:
+    build: ./Frontend/Client
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  uploads_data:
