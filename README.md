@@ -66,3 +66,15 @@ Once the orchestrated 8+ containers assert healthy `depends_on` hooks:
 * **Smart File Stream Catching:** Implementing `Multer` effectively chunking unidentifiable browser blobs. 
 * **Fluid Chart Timelines:** Graceful historical query fetching preventing NaN/Invalid Time mathematical errors.
 * **LLM Prompts:** Zero algorithmic templating. Every feedback sentence generated on ATS outputs is explicitly unique via `Llama-3`.
+
+## Demo Video Link:   
+
+https://drive.google.com/file/d/1gGuutypzm5LFcIEmB61E1rhzP7wOXblN/view?usp=drive_link 
+
+ 
+
+## Code Review Link :  
+
+https://drive.google.com/file/d/1f-UAb2qLxn48uCpZ2mqReCbrXFWbN25C/view?usp=drive_link 
+
+  
